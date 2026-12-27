@@ -1,0 +1,54 @@
+# Deploys to Miren with a short-lived identity token, so there's no stored key.
+when:
+  - event: push
+    branch: main
+  - event: manual
+
+engine: microvm
+image: nixos
+
+# Miren checks the token's audience against the address it was called on.
+audience: "204.168.143.238:8443"
+
+dependencies:
+  - curl
+  - unzip
+  - python3
+
+steps:
+  - name: Install the Miren CLI
+    command: |
+      mkdir -p /tmp/miren
+      curl -fsSL -o /tmp/miren.zip \
+        https://api.miren.cloud/assets/release/miren/latest/miren-linux-amd64.zip
+      unzip -q /tmp/miren.zip -d /tmp/miren
+      chmod +x /tmp/miren/miren
+      /tmp/miren/miren version
+
+  - name: Deploy
+    command: |
+      set -euo pipefail
+      # The CLI only knows how to ask GitHub Actions for an identity token.
+      # Answer that request locally with the one Tangled already gave us.
+      : "${TANGLED_ID_TOKEN:?no identity token for this run}"
+      cat > /tmp/token-server.py <<'PY'
+      import http.server, json, os
+      class Token(http.server.BaseHTTPRequestHandler):
+          def do_GET(self):
+              body = json.dumps({"value": os.environ["TANGLED_ID_TOKEN"]}).encode()
+              self.send_response(200)
+              self.send_header("Content-Type", "application/json")
+              self.send_header("Content-Length", str(len(body)))
+              self.end_headers()
+              self.wfile.write(body)
+          def log_message(self, *args):
+              pass
+      http.server.HTTPServer(("127.0.0.1", 8765), Token).serve_forever()
+      PY
+      python3 /tmp/token-server.py &
+      trap 'kill %1' EXIT
+      curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8765/
+
+      export ACTIONS_ID_TOKEN_REQUEST_URL=http://127.0.0.1:8765/
+      export ACTIONS_ID_TOKEN_REQUEST_TOKEN=unused
+      /tmp/miren/miren deploy -a website --yes
