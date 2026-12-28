@@ -1,7 +1,7 @@
 ---
 title: Go Get a Garden Server
 role: Submitted to Paged Out! #9
-url: https://github.com/phinze/paged-out-garden
+url: https://tangled.org/phinze.com/paged-out-garden
 order: 6
 ---
 
@@ -13,7 +13,7 @@ they start.
 
 ## The article
 
-[Read the PDF](https://github.com/phinze/paged-out-garden/raw/main/article.pdf) · [Source on GitHub](https://github.com/phinze/paged-out-garden)
+[Read the PDF](/assets/paged-out-garden.pdf) · [Source on Tangled](https://tangled.org/phinze.com/paged-out-garden)
 
 ## Links from the article
 
