@@ -1,3 +1,5 @@
+> **This repo has moved to [Tangled](https://tangled.org/phinze.com/website).** This copy is archived and no longer updated.
+
 # inze.ph
 
 My personal website, built with Jekyll and self-hosted on [Miren](https://miren.dev).
